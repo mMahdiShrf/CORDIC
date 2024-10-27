@@ -59,21 +59,20 @@ module cordic_stage #(
         
     end
 
-    //compute the next values
     always @ (*)
     begin
-        if (y_in[WORD_LENGTH-1] == 1'b0) //sign extraction
+        if (y_in[WORD_LENGTH-1] == 1'b0)
         begin
-            x_next = x_in + y_in>>>i;
-            y_next = y_in - x_in>>>i;
-            z_next = z_in + ANGLE;
+            x_next = (x_in + (y_in>>>i));
+            y_next = (y_in - (x_in>>>i));
+            z_next = (z_in + ANGLE);
             
         end
        else
        begin
-            x_next = x_in - y_in>>>i;
-            y_next = y_in + x_in>>>i;
-            z_next = z_in - ANGLE;
+            x_next = (x_in - (y_in>>>i));
+            y_next = (y_in + (x_in>>>i));
+            z_next = (z_in - ANGLE);
 
        end
 
