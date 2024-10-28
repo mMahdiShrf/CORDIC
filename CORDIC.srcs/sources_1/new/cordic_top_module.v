@@ -18,7 +18,6 @@
 // Additional Comments:
 // 
 //////////////////////////////////////////////////////////////////////////////////
-`include "cordic_angles.vh"
 
 module cordic_top_module #(
     parameter WORD_LENGTH = 32,
@@ -50,7 +49,6 @@ module cordic_top_module #(
     assign y[0] = y_reg;
     assign z[0] = z_reg;
 
-    `define ATAN_LUT(i) ATAN_LUT_``i
 
 
     // reg for the first stage of pipeline
@@ -77,7 +75,7 @@ module cordic_top_module #(
             cordic_stage #(
                 .i(i),                                     // Iteration index
                 .WORD_LENGTH(WORD_LENGTH),                 // Bit width
-                .ANGLE(ATAN_LUT(i))                        // Angle for this stage
+                .ANGLE(0)                        // Angle for this stage
             ) stage_inst (
                 .clk(clk),
                 .rst(rst),
