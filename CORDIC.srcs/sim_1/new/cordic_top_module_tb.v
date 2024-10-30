@@ -12,6 +12,13 @@ module cordic_top_module_tb;
   reg clk;
   reg rst;
 
+  // file variables 
+  integer input_file;
+  integer output_file;
+  integer status;
+  integer i;
+  reg signed [WORD_LENGTH - 1 : 0] y;
+
   // Outputs
   wire signed [WORD_LENGTH - 1 : 0] x_out;
   wire signed [WORD_LENGTH - 1 : 0] y_out;
@@ -40,6 +47,28 @@ module cordic_top_module_tb;
 
   // Test sequence
   initial begin
+
+
+
+    // Open the  input.txt file    
+    input_file = $fopen("../../../test_data/inputs.txt", "r");
+
+    if (input_file == 0) 
+    begin
+          $display("Error: Could not open inputs file.");
+          $finish;
+    end
+
+
+    // Open the output.txt file
+    output_file = $fopen("../../../test_data/outputs.txt", "w");
+
+    if (input_file == 0) 
+    begin
+          $display("Error: Could not open outputs file.");
+          $finish;
+    end
+
     // Initialize Inputs
     x_in = 0;
     y_in = 0;
@@ -52,25 +81,44 @@ module cordic_top_module_tb;
     #20;
     rst = 0;
 
-    // Apply test inputs
-    // Test 1: Vectoring mode, input vector at 45 degrees
-    // x_in = cos(45�) = 0.7071
-    // y_in = sin(45�) = 0.7071
-    // In Q4.28 format, scaling factor is 2^28 = 268,435,456
-    // Scaled values: 0.7071 * 2^28 ? 190,887,435
 
-    y_in = 16'sb0000001001011001; // 0.7071 in Q4.28 format
-    x_in = 16'sb0000000100000000; // 0.7071 in Q4.28 format
-    z_in = 16'sb0000000000000000;         // Initial z_in for vectoring mode
-
-    // Wait for input to be registered
-    #10;
-
-    // Wait for the pipeline latency
-    #((N_ITERATION) * 10); // Each clock cycle is 10 ns
+    while (!$feof(input_file)) 
+    begin
+      status = $fscanf(input_file, "%b\n", y );
+        
+      if (status != 0) 
+      begin
 
 
+          y_in = y; 
+          x_in = 16'sb0000000100000000; 
+          z_in = 16'sb0000000000000000;        
+    
+          // Wait for input to be registered
+          #10;
+    
+          // Write the output value to the file
+          $fwrite(output_file, "%b\n", z_out);
+      
+      end
 
+
+    end
+
+
+    // write to file for 10 more clocks
+
+    for(i = 0; i < 9; i = i + 1)
+    begin
+      #10;
+
+      // Write the output value to the file
+      $fwrite(output_file, "%b\n", z_out);
+
+    end
+
+    $fclose(input_file);
+    $fclose(output_file);
 
     // Finish simulation
     #100;
