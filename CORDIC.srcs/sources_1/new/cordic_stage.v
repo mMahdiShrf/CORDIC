@@ -22,7 +22,7 @@
 
 module cordic_stage #(
     parameter i = 0,
-    parameter WORD_LENGTH = 32,
+    parameter WORD_LENGTH = 16,
     parameter  signed [WORD_LENGTH - 1: 0] ANGLE = 0
 ) (
     input  wire signed  [WORD_LENGTH - 1 : 0] x_in,
@@ -61,21 +61,22 @@ module cordic_stage #(
 
     always @ (*)
     begin
-        if (y_in[WORD_LENGTH-1] == 1'b0)
-        begin
-            x_next = (x_in + (y_in>>>i));
-            y_next = (y_in - (x_in>>>i));
-            z_next = (z_in + ANGLE);
-            
-        end
-       else
-       begin
-            x_next = (x_in - (y_in>>>i));
-            y_next = (y_in + (x_in>>>i));
-            z_next = (z_in - ANGLE);
-
-       end
-
+        if (y_in == 0) begin
+            x_next = x_in;
+            y_next = y_in;
+            z_next = z_in;
+        end else if (y_in[WORD_LENGTH-1] == 1'b0)
+            begin
+                x_next = (x_in + (y_in>>>i));
+                y_next = (y_in - (x_in>>>i));
+                z_next = (z_in + ANGLE);
+            end
+            else
+            begin
+                x_next = (x_in - (y_in>>>i));
+                y_next = (y_in + (x_in>>>i));
+                z_next = (z_in - ANGLE);
+             end
 
     end
 

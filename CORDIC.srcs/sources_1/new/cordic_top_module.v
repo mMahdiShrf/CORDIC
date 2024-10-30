@@ -20,8 +20,8 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 module cordic_top_module #(
-    parameter WORD_LENGTH = 32,
-    parameter N_ITERATION = 10
+    parameter WORD_LENGTH = 16,
+    parameter N_ITERATION = 6
     )(
     input  wire signed  [WORD_LENGTH - 1 : 0] x_in,
     input  wire signed  [WORD_LENGTH - 1 : 0] y_in,
@@ -35,24 +35,17 @@ module cordic_top_module #(
 
     );
 
-    localparam [32*16-1:0] ATAN_LUT_PACKED = {
-        //arctan in the format of Q4.28
-        32'sb00001100100100001111110110111011,  // arctangent(2^-0)
-        32'sb00000111011010110001100111000010,  // arctangent(2^-1)
-        32'sb00000011111010110111011011101110,  // arctangent(2^-2)
-        32'sb00000010000011110101101110101110,  // arctangent(2^-3)
-        32'sb00000001000011111101010111000110,  // arctangent(2^-4)
-        32'sb00000000100000011111101010110000,  // arctangent(2^-5)
-        32'sb00000000010000001111110101010000,  // arctangent(2^-6)
-        32'sb00000000001000000111111010100010,  // arctangent(2^-7)
-        32'sb00000000000100000011111101010001,  // arctangent(2^-8)
-        32'sb00000000000010000001111110101001,  // arctangent(2^-9)
-        32'sb00000000000001000000000000000000,  // arctangent(2^-10)
-        32'sb00000000000000100000000000000000,  // arctangent(2^-11)
-        32'sb00000000000000010000000000000000,  // arctangent(2^-12)
-        32'sb00000000000000001000000000000000,  // arctangent(2^-13)
-        32'sb00000000000000000100000000000000,  // arctangent(2^-14)
-        32'sb00000000000000000010000000000000   // arctangent(2^-15)
+    localparam [16*10-1:0] ATAN_LUT_PACKED = {
+          16'sb0000000000011101,  // arctangent(2^-9)
+          16'sb0000000000111001,  // arctangent(2^-8)
+          16'sb0000000001110011,  // arctangent(2^-7)
+          16'sb0000000011100101,  // arctangent(2^-6)
+          16'sb0000000111001010,  // arctangent(2^-5)
+          16'sb0000001110010100,  // arctangent(2^-4)
+          16'sb0000011100100000,  // arctangent(2^-3)
+          16'sb0000111000001001,  // arctangent(2^-2)
+          16'sb0001101010010001,  // arctangent(2^-1)
+          16'sb0010110100000000  // arctangent(2^-0)
     };
 
     wire signed [WORD_LENGTH - 1 : 0] x [0 : N_ITERATION];
@@ -65,35 +58,20 @@ module cordic_top_module #(
 
 
     // assigning the first stage inputs
-    assign x[0] = x_reg;
-    assign y[0] = y_reg;
-    assign z[0] = z_reg;
+    assign x[0] = x_in;
+    assign y[0] = y_in;
+    assign z[0] = z_in;
 
 
 
-    // reg for the first stage of pipeline
-    always @ (posedge clk or posedge rst)
-    begin
-        if (rst == 1'b1)
-        begin
-            x_reg <= 0;
-            y_reg <= 0;
-            z_reg <= 0;
-        end
-        else
-        begin
-            x_reg <= x_in;
-            y_reg <= y_in;
-            z_reg <= z_in;
-        end
-    end
+
 
 
     genvar i;
     generate
         for(i = 0;i < N_ITERATION;i = i + 1) begin : cordic_stages
 
-            localparam integer ANGLE_MSB = (32 * (N_ITERATION - i)) - 1;
+            localparam integer ANGLE_MSB = (WORD_LENGTH * (i + 1)) - 1;
             localparam integer ANGLE_LSB = ANGLE_MSB - (WORD_LENGTH - 1);
 
             // Extract the angle for this stage
